@@ -1,7 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
+from app.api.pagination import (
+    DEFAULT_PAGE_LIMIT,
+    MAX_PAGE_LIMIT,
+    TOTAL_COUNT_HEADER,
+)
 from app.core.database import get_db
 from app.models.alert import Alert
 from app.services.websocket_events import emit_event, serialize_alert
@@ -15,8 +20,28 @@ class AlertStatusUpdate(BaseModel):
 
 
 @router.get("/")
-def get_all_alerts(db: Session = Depends(get_db)):
-    return db.query(Alert).order_by(Alert.id.desc()).all()
+def get_all_alerts(
+    response: Response,
+    skip: int = Query(
+        default=0,
+        ge=0,
+        description="Number of alerts to skip."
+    ),
+    limit: int = Query(
+        default=DEFAULT_PAGE_LIMIT,
+        ge=1,
+        le=MAX_PAGE_LIMIT,
+        description="Maximum number of alerts to return."
+    ),
+    db: Session = Depends(get_db)
+):
+    base_query = db.query(Alert)
+
+    response.headers[TOTAL_COUNT_HEADER] = str(base_query.count())
+
+    return base_query.order_by(
+        Alert.id.desc()
+    ).offset(skip).limit(limit).all()
 
 
 @router.get("/{alert_id}")

@@ -1,7 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
+from app.api.pagination import (
+    DEFAULT_PAGE_LIMIT,
+    MAX_PAGE_LIMIT,
+    TOTAL_COUNT_HEADER,
+)
 from app.core.database import get_db
 from app.models.traffic import Traffic
 from app.models.alert import Alert
@@ -104,10 +109,28 @@ def create_traffic(
 
 
 @router.get("/")
-def get_all_traffic(db: Session = Depends(get_db)):
-    return db.query(Traffic).order_by(
+def get_all_traffic(
+    response: Response,
+    skip: int = Query(
+        default=0,
+        ge=0,
+        description="Number of traffic records to skip."
+    ),
+    limit: int = Query(
+        default=DEFAULT_PAGE_LIMIT,
+        ge=1,
+        le=MAX_PAGE_LIMIT,
+        description="Maximum number of traffic records to return."
+    ),
+    db: Session = Depends(get_db)
+):
+    base_query = db.query(Traffic)
+
+    response.headers[TOTAL_COUNT_HEADER] = str(base_query.count())
+
+    return base_query.order_by(
         Traffic.id.desc()
-    ).all()
+    ).offset(skip).limit(limit).all()
 
 
 @router.get("/{traffic_id}")

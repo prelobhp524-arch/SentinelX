@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.api.pagination import TOTAL_COUNT_HEADER
 from app.api.traffic import router as traffic_router
 from app.api.alerts import router as alerts_router
 from app.core.config import settings
@@ -78,6 +79,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[TOTAL_COUNT_HEADER],
 )
 # Register API routers
 app.include_router(traffic_router)

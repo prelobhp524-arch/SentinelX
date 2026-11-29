@@ -159,9 +159,9 @@ SentinelX/
 | `GET` | `/` | Service information |
 | `GET` | `/health` | Health check |
 | `POST` | `/api/traffic/` | Submit a traffic record for analysis |
-| `GET` | `/api/traffic/` | List traffic records |
+| `GET` | `/api/traffic/?skip=0&limit=100` | List traffic records (max limit 500; `X-Total-Count` header) |
 | `GET` | `/api/traffic/{traffic_id}` | Get a single traffic record |
-| `GET` | `/api/alerts/` | List security alerts |
+| `GET` | `/api/alerts/?skip=0&limit=100` | List security alerts (max limit 500; `X-Total-Count` header) |
 | `GET` | `/api/alerts/{alert_id}` | Get a single alert |
 | `PATCH` | `/api/alerts/{alert_id}/status` | Update alert status |
 | `GET` | `/api/analytics/summary` | Overall statistics |
@@ -174,6 +174,10 @@ SentinelX/
 | `GET` | `/api/capture/interfaces` | List available interfaces |
 | `GET` | `/api/reputation/{ip_address}` | Look up IP reputation |
 | `WS` | `/ws` | Real-time event stream |
+
+The traffic and alert list endpoints accept `skip` (default `0`) and
+`limit` (default `100`, maximum `500`). Both return an `X-Total-Count`
+response header containing the total number of records before pagination.
 
 Interactive API documentation is available from FastAPI at
 `http://127.0.0.1:8000/docs` while the backend is running.

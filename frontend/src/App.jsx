@@ -422,8 +422,8 @@ function App() {
           api.get('/api/analytics/traffic-by-protocol'),
           api.get('/api/analytics/alerts-by-severity'),
           api.get('/api/analytics/top-source-ips?limit=5'),
-          api.get('/api/traffic/'),
-          api.get('/api/alerts/'),
+          api.get(`/api/traffic/?limit=${MAX_TRAFFIC_ITEMS}`),
+          api.get(`/api/alerts/?limit=${MAX_ALERT_ITEMS}`),
         ])
 
         if (!isMounted) return
